@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Electromagnetic Vector Calculus Explorer — Interactive Learning Lab</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--ink:#17243a;--muted:#64748b;--line:#dce5f0;--blue:#2563eb;--cyan:#0891b2;--orange:#ea580c;--green:#15803d;--purple:#7c3aed;--shadow:0 8px 28px rgba(24,45,78,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial}
+header{background:linear-gradient(120deg,#10213f,#174b76 65%,#087e91);color:white;padding:28px max(20px,calc((100% - 1220px)/2)) 24px}
+header h1{margin:0;font-size:clamp(25px,4vw,38px);line-height:1.15}header p{max-width:850px;color:#dbeafe;margin:10px 0 0}
+.wrap{max-width:1220px;margin:auto;padding:20px}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.nav button,.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:10px;padding:9px 13px;cursor:pointer;font-weight:650}.nav button.active,.btn.primary{background:var(--blue);color:white;border-color:var(--blue)}button:hover{filter:brightness(.97)}.tab{display:none}.tab.active{display:block}
+.grid{display:grid;grid-template-columns:1.08fr .92fr;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}.card h2,.card h3{margin:0 0 8px}.card h2{font-size:22px}.muted{color:var(--muted)}.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#eef4ff;padding:10px 12px;border-radius:9px;display:inline-block;margin:6px 0;color:#183e82;overflow-wrap:anywhere}
+canvas{width:100%;height:auto;display:block;background:#fbfdff;border:1px solid var(--line);border-radius:12px;touch-action:manipulation}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.control{background:#f8fafc;border:1px solid var(--line);padding:10px;border-radius:10px}.control label{display:flex;justify-content:space-between;gap:8px;font-weight:650;font-size:13px}.control input{width:100%;accent-color:var(--blue);margin-top:8px}.readout{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.pill{background:#eaf2ff;color:#1e40af;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:650}.observe{background:#f0fdf4;border-left:4px solid #16a34a;padding:12px;border-radius:8px;margin:12px 0}.challenge{background:#fff7ed;border-left:4px solid #ea580c;padding:12px;border-radius:8px;margin:12px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.small{font-size:13px}.equation{font-size:19px;font-weight:700;color:#163e75;letter-spacing:.2px}.list{padding-left:20px}.list li{margin:5px 0}.step{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}.step strong{color:#1d4ed8}.quiz-q{border-top:1px solid var(--line);padding:13px 0}.quiz-q:first-of-type{border-top:0}.quiz-q label{display:block;margin:5px 0;cursor:pointer}.feedback{font-weight:650;margin-top:7px}.footer{text-align:center;color:var(--muted);padding:20px}
+
+.threeDwrap{border:1px solid var(--line);border-radius:13px;padding:10px;margin:12px 0;background:#f8fbff}
+.threeDhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:3px 4px 9px;font-size:13px;color:#334155}
+.concept3d{cursor:grab;touch-action:none;background:linear-gradient(#f8fbff,#edf5ff);border-radius:10px}
+.concept3d:active{cursor:grabbing}
+
+#scene3d{cursor:grab;touch-action:none;background:linear-gradient(#f8fbff,#eef5fc)}#scene3d:active{cursor:grabbing}@media(max-width:850px){.grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}}@media(max-width:520px){.wrap{padding:12px}.card{padding:14px}.controls{grid-template-columns:1fr}.nav button{font-size:13px;padding:8px}}
+</style>
+</head>
+<body>
+<header>
+<h1>Electromagnetic Vector Calculus Explorer</h1>
+<p>An interactive learning laboratory: change a field, move a point, rotate a paddle wheel, and explore the mathematical tools used to understand electric and magnetic fields.</p>
+</header>
+<div class="wrap">
+<div class="nav" role="tablist">
+<button class="active" data-tab="start">Start here</button><button data-tab="threeD">3D Field Studio</button><button data-tab="gradient">1 · Gradient</button><button data-tab="divergence">2 · Divergence</button><button data-tab="curl">3 · Curl</button><button data-tab="integrals">4 · Integrals</button><button data-tab="theorems">5 · Theorems</button><button data-tab="practice">Practice</button>
+</div>
+
+<section id="start" class="tab active">
+<div class="grid">
+<div class="card"><h2>What are we studying?</h2><p>A <b>scalar field</b> assigns one number to every point: temperature or height. A <b>vector field</b> assigns an arrow to every point: wind velocity, fluid flow or an electric field.</p>
+<div class="two"><div class="step"><strong>Scalar field</strong><div class="equation">f(x,y) = x² + y²</div><p class="small muted">A number at each location. Think of a height map.</p></div><div class="step"><strong>Vector field</strong><div class="equation">F(x,y) = (P,Q)</div><p class="small muted">An arrow at each location. Think of a flow map.</p></div></div>
+<h3>Four powerful operations</h3><ol class="list"><li><b>Gradient:</b> steepest increase of a scalar field.</li><li><b>Divergence:</b> local spreading or compression of a vector field.</li><li><b>Curl:</b> local tendency of a vector field to rotate.</li><li><b>Integrals:</b> accumulate a quantity along a curve, across a surface or through a region.</li></ol></div>
+<div class="card"><h2>How to explore</h2><div class="step">1. Choose a lab tab.</div><div class="step">2. Change the sliders and watch the diagram respond.</div><div class="step">3. Read the live numerical value, not just the picture.</div><div class="step">4. Try the observation prompts and predict before changing a control.</div><div class="observe"><b>Big idea:</b> derivatives describe what happens locally; integral theorems connect what happens inside a region to what happens along its boundary.</div></div>
+</div>
+<div class="card"><h2>Quick concept map</h2><div class="two"><div><span class="pill">Scalar → vector</span><p><b>Gradient</b> converts a scalar field into a vector field.</p><span class="formula">∇f = (∂f/∂x, ∂f/∂y)</span></div><div><span class="pill">Vector → scalar</span><p><b>Divergence</b> measures net outward flow locally.</p><span class="formula">∇·F = ∂P/∂x + ∂Q/∂y</span></div><div><span class="pill">Vector → vector</span><p><b>Curl</b> measures local rotation (shown here in 2-D by its z-component).</p><span class="formula">curl F = ∂Q/∂x − ∂P/∂y</span></div><div><span class="pill">Accumulation</span><p><b>Integrals</b> add contributions over paths, surfaces and volumes.</p><span class="formula">∫path · ds &nbsp; / &nbsp; ∬surface · dA</span></div></div></div>
+</section>
+
+
+<section id="threeD" class="tab">
+<div class="grid">
+ <div class="card">
+  <h2>3D electromagnetic field studio</h2>
+  <p>Explore vector fields in three dimensions. Drag the scene to rotate it, use the sliders to change the field, and switch between electric-field-style, magnetic-vortex and uniform-field models. Arrow direction shows the vector direction; arrow length represents relative magnitude.</p>
+  <canvas id="scene3d" width="900" height="620" aria-label="Interactive three-dimensional vector field"></canvas>
+  <div class="controls">
+   <div class="control"><label>Field model</label><select id="field3d" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:7px"><option value="radial">Radial field (source-like)</option><option value="dipole">Dipole-like field</option><option value="vortex">Magnetic-vortex model</option><option value="uniform">Uniform field</option></select></div>
+   <div class="control"><label>Field strength <output id="strength3dV">1.0</output></label><input id="strength3d" type="range" min="-2" max="2" step=".1" value="1"></div>
+   <div class="control"><label>Arrow density <output id="density3dV">5</output></label><input id="density3d" type="range" min="3" max="8" step="1" value="5"></div>
+   <div class="control"><label>Vertical slice z <output id="slice3dV">0.0</output></label><input id="slice3d" type="range" min="-2" max="2" step=".1" value="0"></div>
+  </div>
+  <div class="readout"><span class="pill" id="fieldFormula3d"></span><span class="pill" id="fieldPoint3d"></span><span class="pill" id="fieldMag3d"></span></div>
+  <div class="two"><button class="btn" id="reset3d">Reset view</button><button class="btn primary" id="animate3d">Pause rotation</button></div>
+ </div>
+ <div class="card">
+  <h3>Read the 3D scene</h3>
+  <div class="step"><b>1. Rotate the view</b><p class="small">Drag horizontally to rotate around the vertical axis and vertically to change the viewing elevation. The axes remain labelled x, y and z.</p></div>
+  <div class="step"><b>2. Compare field models</b><p class="small">Radial: vectors point away from or toward the origin. Dipole-like: vectors bend from one pole region toward the other. Vortex: vectors circulate around the z-axis. Uniform: vectors are parallel and equal.</p></div>
+  <div class="step"><b>3. Change the z-slice</b><p class="small">Move the slice slider to inspect how a 3D field looks at different heights. Notice which components change with z.</p></div>
+  <div class="observe"><b>Think like an electromagnetics engineer:</b> Which model has field lines that spread out? Which circulates? Which has approximately constant direction and magnitude?</div>
+  <h3>Mathematical connection</h3>
+  <p>A 3D vector field is written as:</p><div class="formula">F(x,y,z) = P(x,y,z) î + Q(x,y,z) ĵ + R(x,y,z) k̂</div>
+  <p><b>Divergence</b> measures local net outflow:</p><div class="formula">∇ · F = ∂P/∂x + ∂Q/∂y + ∂R/∂z</div>
+  <p><b>Curl</b> measures local circulation:</p><div class="formula">∇ × F = (Rᵧ − Qᶻ, Pᶻ − Rₓ, Qₓ − Pᵧ)</div>
+  <p class="small muted">These are conceptual field models for visual learning, not calibrated solutions for a particular physical charge or current arrangement.</p>
+ </div>
+</div>
+<div class="card">
+ <h3>Guided investigations</h3>
+ <ol class="list">
+  <li>Select radial field and set strength to a negative value. What reverses?</li>
+  <li>Select the vortex model. Rotate the scene and inspect the circulation around the z-axis.</li>
+  <li>Select uniform field and change strength. Do the arrows remain parallel?</li>
+  <li>Move the z-slice from −2 to +2. Which field models visibly change?</li>
+  <li>Predict the divergence and curl qualitatively for each model before reading the mathematical definitions.</li>
+ </ol>
+</div>
+</section>
+
+<section id="gradient" class="tab">
+<div class="grid">
+<div class="card"><h2>Gradient: which way is uphill?</h2>
+<div class="threeDwrap"><div class="threeDhead"><b>3D surface view</b><span>Animated ascent bead and tangent direction · drag to orbit · live controls</span></div><canvas class="concept3d" id="g3d" width="760" height="430"></canvas></div><p>Explore the height field <b>f(x,y) = a x² + b y²</b>. Contour rings join points of equal height. The gradient arrow points in the direction of steepest increase; its length represents the steepness.</p>
+<canvas id="gradCanvas" width="700" height="470"></canvas>
+<div class="controls">
+<div class="control"><label>Point x <output id="gxv">1.0</output></label><input id="gx" type="range" min="-2" max="2" step=".1" value="1"></div>
+<div class="control"><label>Point y <output id="gyv">0.8</output></label><input id="gy" type="range" min="-2" max="2" step=".1" value=".8"></div>
+<div class="control"><label>Coefficient a <output id="gav">1.0</output></label><input id="ga" type="range" min=".2" max="2" step=".1" value="1"></div>
+<div class="control"><label>Coefficient b <output id="gbv">1.0</output></label><input id="gb" type="range" min=".2" max="2" step=".1" value="1"></div>
+</div><div class="readout"><span class="pill" id="gheight"></span><span class="pill" id="ggrad"></span><span class="pill" id="gmag"></span></div>
+</div>
+<div class="card"><h3>Interpretation</h3><p>The partial derivatives tell how the height changes if you move in one coordinate direction while holding the other fixed.</p><div class="formula">∇f = (2ax, 2by)</div><p id="gExplain"></p><div class="observe"><b>Observe:</b> Move the point around the contour map. Does the gradient cross the contour lines at right angles? At the origin, what happens to its magnitude?</div><div class="challenge"><b>Try this:</b> Set a = 1 and b = 0.3. Move to (1,1). Which component of the gradient is larger? Explain why.</div><p class="small muted">Physical picture: water flows downhill in the direction of −∇f. Heat conduction is often modelled by heat flux proportional to −∇T.</p></div>
+</div>
+</section>
+
+<section id="divergence" class="tab">
+<div class="grid">
+<div class="card"><h2>Divergence: source, sink or balanced flow?</h2>
+<div class="threeDwrap"><div class="threeDhead"><b>3D vector-field view</b><span>Animated field particles · drag to orbit · live α and β controls</span></div><canvas class="concept3d" id="d3d" width="760" height="430"></canvas></div><p>Use the field <b>F(x,y) = (αx, βy)</b>. Arrows show the local flow. The selected point is marked with a ring. Change α and β to create spreading, compression or mixed behaviour.</p>
+<canvas id="divCanvas" width="700" height="470"></canvas>
+<div class="controls"><div class="control"><label>α (horizontal) <output id="daV">1.0</output></label><input id="da" type="range" min="-2" max="2" step=".1" value="1"></div><div class="control"><label>β (vertical) <output id="dbV">1.0</output></label><input id="db" type="range" min="-2" max="2" step=".1" value="1"></div><div class="control"><label>Test point x <output id="dxV">0.8</output></label><input id="dx" type="range" min="-2" max="2" step=".1" value=".8"></div><div class="control"><label>Test point y <output id="dyV">0.5</output></label><input id="dy" type="range" min="-2" max="2" step=".1" value=".5"></div></div>
+<div class="readout"><span class="pill" id="ddiv"></span><span class="pill" id="dclass"></span></div>
+</div>
+<div class="card"><h3>What the number means</h3><div class="formula">∇·F = ∂P/∂x + ∂Q/∂y = α + β</div><p id="dExplain"></p><div class="observe"><b>Observe:</b> Try α = 1, β = 1; then α = −1, β = −1; finally α = 1, β = −1. Compare the arrow pattern and divergence.</div><div class="challenge"><b>Try this:</b> Make divergence zero. Does zero divergence mean the field itself is zero? Inspect the arrows before answering.</div><p class="small muted">A positive value indicates local net outflow (source-like); a negative value indicates net inflow (sink-like). Zero means local inflow and outflow balance.</p></div>
+</div>
+</section>
+
+<section id="curl" class="tab">
+<div class="grid">
+<div class="card"><h2>Curl: will a tiny paddle wheel spin?</h2>
+<div class="threeDwrap"><div class="threeDhead"><b>3D circulation and paddle-wheel view</b><span>Continuously rotating 3D paddle wheel · drag to orbit · live ω control</span></div><canvas class="concept3d" id="c3d" width="760" height="430"></canvas></div><p>Explore <b>F(x,y) = (−ωy, ωx)</b>. The arrows circulate around the origin. A paddle wheel at the origin illustrates local rotation. Change ω to reverse or strengthen the rotation.</p>
+<canvas id="curlCanvas" width="700" height="470"></canvas>
+<div class="controls"><div class="control"><label>Rotation strength ω <output id="wV">1.0</output></label><input id="w" type="range" min="-2" max="2" step=".1" value="1"></div><div class="control"><label>Show flow trails <output id="trailV">On</output></label><input id="trail" type="range" min="0" max="1" step="1" value="1"></div></div>
+<div class="readout"><span class="pill" id="curlVal"></span><span class="pill" id="curlDir"></span></div>
+<div class="observe"><b>Observe:</b> Change ω from positive to negative. What happens to the direction of rotation? What happens when ω = 0?</div>
+</div>
+<div class="card"><h3>2-D curl formula</h3><div class="formula">curl F = (∂Q/∂x − ∂P/∂y) k̂</div><p>Here P = −ωy and Q = ωx, so the z-component is <b>2ω</b>. Positive curl points out of the screen; negative curl points into the screen, using the right-hand convention.</p><div class="step"><b>Paddle-wheel model</b><p class="small">A tiny wheel placed in a flow spins if the flow has local rotational tendency. The wheel is a conceptual probe, not a literal measurement device for every possible field.</p></div><div class="challenge"><b>Try this:</b> Double ω. Does the curl magnitude double? Reverse ω. Which way does the wheel turn?</div><p class="small muted">A field with zero curl everywhere is called irrotational. The source video uses the paddle-wheel analogy to build intuition for curl.</p></div>
+</div>
+</section>
+
+<section id="integrals" class="tab">
+<div class="grid">
+<div class="card"><h2>Integrals: add up many tiny pieces</h2>
+<div class="threeDwrap"><div class="threeDhead"><b>3D path and surface integral view</b><span>Moving path marker and flux particles · drag to orbit</span></div><canvas class="concept3d" id="i3d" width="760" height="430"></canvas></div><p>Choose an accumulation model. The app calculates the total and shows the contribution being accumulated.</p>
+<div class="control"><label>Integral model</label><select id="intMode" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;margin-top:7px"><option value="circle">Area of a disk (double integral)</option><option value="work">Work along a straight path (line integral)</option><option value="flux">Flux through a vertical line (2-D illustration)</option></select></div>
+<div id="circleControls" class="controls"><div class="control"><label>Radius R <output id="rV">2.0</output></label><input id="rad" type="range" min=".5" max="3" step=".1" value="2"></div></div>
+<div id="workControls" class="controls" style="display:none"><div class="control"><label>Force scale c <output id="cV">1.0</output></label><input id="forceC" type="range" min="-.5" max="2" step=".1" value="1"></div><div class="control"><label>Path length L <output id="lV">2.0</output></label><input id="lengthL" type="range" min=".5" max="3" step=".1" value="2"></div></div>
+<div id="fluxControls" class="controls" style="display:none"><div class="control"><label>Field strength s <output id="sV">1.0</output></label><input id="strength" type="range" min="-2" max="2" step=".1" value="1"></div></div>
+<canvas id="intCanvas" width="700" height="390"></canvas><div class="readout"><span class="pill" id="intResult"></span><span class="pill" id="intMeaning"></span></div>
+</div>
+<div class="card"><h3>Three different questions</h3><div class="step"><b>Double integral</b><p class="small">Adds a scalar quantity over a region. For a disk, integrating 1 over the disk gives its area: πR².</p></div><div class="step"><b>Line integral</b><p class="small">Adds the component of a vector field along a path. For a force field, this can represent work.</p></div><div class="step"><b>Flux integral</b><p class="small">Adds the component of a vector field perpendicular to a surface. Think of water passing through a net.</p></div><div class="observe"><b>Observe:</b> Change the disk radius. If the radius doubles, what happens to area? Compare the displayed value.</div><div class="challenge"><b>Try this:</b> In the work model, reverse the force scale. Why does the sign of work change?</div></div>
+</div>
+</section>
+
+<section id="theorems" class="tab">
+<div class="card"><h2>Theorems: connect the inside to the boundary</h2>
+<div class="threeDwrap"><div class="threeDhead"><b>3D theorem visualisation</b><span>Animated boundary marker and surface elements · drag to orbit</span></div><canvas class="concept3d" id="t3d" width="760" height="430"></canvas></div><p>The central idea in the lecture: a derivative accumulated over a region can be related to the field measured along that region's boundary.</p>
+<div class="nav" style="margin-top:14px"><button class="active" data-theorem="green">Green's theorem</button><button data-theorem="stokes">Stokes' theorem</button><button data-theorem="gauss">Divergence theorem</button><button data-theorem="gradient">Gradient theorem</button></div>
+<div id="theoremBody"></div>
+</div>
+<div class="grid"><div class="card"><h3>Why engineers care</h3><p>These theorems are useful because one side of an equality may be easier to calculate than the other. They are central to electromagnetism, fluid flow and conservation laws.</p></div><div class="card"><h3>Connection to Maxwell</h3><p>Gauss's law is naturally expressed using divergence; Faraday's law and the Ampère–Maxwell law use curl. The source lecture presents Maxwell's equations as a major application of vector calculus.</p></div></div>
+</section>
+
+<section id="practice" class="tab">
+<div class="card"><h2>Check your understanding</h2><p class="muted">Choose one answer for each question, then check your responses.</p><div id="quiz"></div><button class="btn primary" id="checkQuiz">Check answers</button><span id="score" style="margin-left:12px;font-weight:750"></span></div>
+<div class="card"><h3>Short reflection</h3><p>In your own words, distinguish gradient, divergence and curl. Then give one physical example for each.</p><textarea id="reflection" rows="4" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:10px" placeholder="Write your explanation here..."></textarea><button class="btn" id="saveReflection">Save reflection on this device</button><span id="saved" class="small muted"></span></div>
+</section>
+<div class="footer">Electromagnetic Vector Calculus Explorer · Created and crafted by Dr Nitin Phadkule.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button[data-tab]').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');drawAll()}));
+function ctx(id){return $(id).getContext('2d')}
+function axes(c,w,h,scale=85){c.clearRect(0,0,w,h);c.fillStyle='#fbfdff';c.fillRect(0,0,w,h);c.strokeStyle='#e6edf5';c.lineWidth=1;for(let x=0;x<=w;x+=scale/2){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<=h;y+=scale/2){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}c.strokeStyle='#718096';c.lineWidth=1.6;c.beginPath();c.moveTo(w/2,0);c.lineTo(w/2,h);c.moveTo(0,h/2);c.lineTo(w,h/2);c.stroke();c.fillStyle='#52637a';c.font='12px system-ui';c.fillText('x',w-18,h/2-8);c.fillText('y',w/2+8,14)}
+function xy(x,y,w,h,s=85){return [w/2+x*s,h/2-y*s]}
+function arrow(c,x1,y1,x2,y2,color='#2563eb',width=2){let a=Math.atan2(y2-y1,x2-x1),head=6;c.strokeStyle=color;c.fillStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(a-.5),y2-head*Math.sin(a-.5));c.lineTo(x2-head*Math.cos(a+.5),y2-head*Math.sin(a+.5));c.closePath();c.fill()}
+function drawGradient(){let c=ctx('gradCanvas'),w=700,h=470;axes(c,w,h);let a=+$('ga').value,b=+$('gb').value,x=+$('gx').value,y=+$('gy').value;for(let level=.25;level<=8;level+=.5){c.beginPath();let started=false;for(let t=0;t<=Math.PI*2+.03;t+=.025){let xx=Math.sqrt(level/a)*Math.cos(t),yy=Math.sqrt(level/b)*Math.sin(t),p=xy(xx,yy,w,h);if(!started){c.moveTo(...p);started=true}else c.lineTo(...p)}c.strokeStyle='#b8c9df';c.lineWidth=1;c.stroke()}let p=xy(x,y,w,h),gx=2*a*x,gy=2*b*y,mag=Math.hypot(gx,gy),factor=mag?55/mag:0;c.fillStyle='#ea580c';c.beginPath();c.arc(...p,6,0,Math.PI*2);c.fill();arrow(c,p[0],p[1],p[0]+gx*factor,p[1]-gy*factor,'#ea580c',3);c.fillStyle='#17243a';c.font='14px system-ui';c.fillText('Contours: f(x,y) = ax² + by²',14,24);$('gxv').textContent=x.toFixed(1);$('gyv').textContent=y.toFixed(1);$('gav').textContent=a.toFixed(1);$('gbv').textContent=b.toFixed(1);$('gheight').textContent='f(x,y) = '+(a*x*x+b*y*y).toFixed(2);$('ggrad').textContent='∇f = ('+gx.toFixed(2)+', '+gy.toFixed(2)+')';$('gmag').textContent='|∇f| = '+mag.toFixed(2);$('gExplain').textContent='At ('+x.toFixed(1)+', '+y.toFixed(1)+'), a small move in the direction ('+gx.toFixed(2)+', '+gy.toFixed(2)+') gives the greatest first-order increase in f. The gradient magnitude is '+mag.toFixed(2)+'.'}
+['gx','gy','ga','gb'].forEach(id=>$(id).addEventListener('input',drawGradient));
+function drawDivergence(){let c=ctx('divCanvas'),w=700,h=470;axes(c,w,h);let a=+$('da').value,b=+$('db').value,tx=+$('dx').value,ty=+$('dy').value;for(let x=-2.3;x<=2.31;x+=.38)for(let y=-2.3;y<=2.31;y+=.38){let vx=a*x,vy=b*y,n=Math.hypot(vx,vy);if(n<.05)continue;let p=xy(x,y,w,h),q=xy(x+vx/n*.25,y+vy/n*.25,w,h);arrow(c,...p,...q,n>1.5?'#ea580c':'#2563eb',1.5)}let p=xy(tx,ty,w,h);c.strokeStyle='#16a34a';c.lineWidth=3;c.beginPath();c.arc(...p,12,0,Math.PI*2);c.stroke();let d=a+b;$('daV').textContent=a.toFixed(1);$('dbV').textContent=b.toFixed(1);$('dxV').textContent=tx.toFixed(1);$('dyV').textContent=ty.toFixed(1);$('ddiv').textContent='Divergence = '+d.toFixed(2);$('dclass').textContent=d>0?'Net source-like':d<0?'Net sink-like':'Zero divergence';$('dExplain').textContent='For this field, divergence is constant at '+d.toFixed(2)+'. '+(d>0?'A small region has net outward flow.':d<0?'A small region has net inward flow.':'Local inflow and outflow balance. The arrows can still be non-zero.')}
+['da','db','dx','dy'].forEach(id=>$(id).addEventListener('input',drawDivergence));
+let anim=0;function drawCurl(){let c=ctx('curlCanvas'),w=700,h=470;axes(c,w,h);let om=+$('w').value;for(let x=-2.3;x<=2.31;x+=.4)for(let y=-2.3;y<=2.31;y+=.4){let vx=-om*y,vy=om*x,n=Math.hypot(vx,vy);if(n<.05)continue;let p=xy(x,y,w,h),q=xy(x+vx/n*.3,y+vy/n*.3,w,h);arrow(c,...p,...q,om>=0?'#2563eb':'#7c3aed',1.7)}let cx=w/2,cy=h/2;c.save();c.translate(cx,cy);c.rotate(anim*om);c.strokeStyle='#ea580c';c.lineWidth=5;c.beginPath();c.moveTo(-42,0);c.lineTo(42,0);c.stroke();c.fillStyle='#ea580c';for(let s of [-1,1]){c.beginPath();c.arc(s*42,0,6,0,Math.PI*2);c.fill()}c.restore();c.fillStyle='#17243a';c.font='14px system-ui';c.fillText('Paddle wheel at the origin',14,24);$('wV').textContent=om.toFixed(1);$('trailV').textContent=$('trail').value==='1'?'On':'Off';$('curlVal').textContent='z-curl = '+(2*om).toFixed(2);$('curlDir').textContent=om>0?'Out of screen (CCW)':om<0?'Into screen (CW)':'No local rotation'}
+$('w').addEventListener('input',drawCurl);$('trail').addEventListener('input',drawCurl);
+function drawIntegral(){let mode=$('intMode').value,c=ctx('intCanvas'),w=700,h=390;axes(c,w,h,70);$('circleControls').style.display=mode==='circle'?'grid':'none';$('workControls').style.display=mode==='work'?'grid':'none';$('fluxControls').style.display=mode==='flux'?'grid':'none';if(mode==='circle'){let r=+$('rad').value,rad=r*70;c.fillStyle='rgba(37,99,235,.16)';c.strokeStyle='#2563eb';c.lineWidth=3;c.beginPath();c.arc(w/2,h/2,rad,0,Math.PI*2);c.fill();c.stroke();for(let t=0;t<Math.PI*2;t+=.25){let x=w/2+rad*Math.cos(t),y=h/2+rad*Math.sin(t);c.beginPath();c.moveTo(w/2,h/2);c.lineTo(x,y);c.strokeStyle='rgba(37,99,235,.16)';c.stroke()}let area=Math.PI*r*r;$('rV').textContent=r.toFixed(1);$('intResult').textContent='Area = πR² = '+area.toFixed(3);$('intMeaning').textContent='Double integral of 1 over the disk'}else if(mode==='work'){let force=+$('forceC').value,L=+$('lengthL').value;c.strokeStyle='#15803d';c.lineWidth=5;c.beginPath();c.moveTo(w/2-110,h/2);c.lineTo(w/2+L*70,h/2);c.stroke();for(let x=w/2-90;x<w/2+L*70;x+=32)arrow(c,x,h/2-35,x+22* Math.sign(force||1),h/2-35,force>=0?'#15803d':'#ea580c',2);let work=force*L*L/2;$('cV').textContent=force.toFixed(1);$('lV').textContent=L.toFixed(1);$('intResult').textContent='Work = ∫₀ᴸ cx dx = '+work.toFixed(3);$('intMeaning').textContent='Force F(x)=cx along the x-path'}else{let s=+$('strength').value;c.strokeStyle='#0891b2';c.lineWidth=4;c.beginPath();c.moveTo(w/2+100,h/2-130);c.lineTo(w/2+100,h/2+130);c.stroke();for(let y=h/2-100;y<=h/2+100;y+=35)arrow(c,w/2+100-40,y,w/2+100-40,y-22*Math.sign(s||1),s>=0?'#0891b2':'#ea580c',2);$('sV').textContent=s.toFixed(1);$('intResult').textContent='Flux per unit length = '+s.toFixed(2);$('intMeaning').textContent='Uniform field crossing the illustrated vertical segment (normal component = s)'}}
+$('intMode').addEventListener('change',drawIntegral);['rad','forceC','lengthL','strength'].forEach(id=>$(id).addEventListener('input',drawIntegral));
+const theoremData={
+green:{title:"Green's theorem · a plane region and its boundary",formula:"∮C (P dx + Q dy) = ∬R (∂Q/∂x − ∂P/∂y) dA",desc:"The circulation of a vector field around a positively oriented closed curve equals the double integral of the 2-D curl over the region inside. Add up the little rotations inside the region and you obtain the net circulation around its edge.",observe:"Imagine a flat paddle wheel at every point inside the region. Their total signed rotation is represented by the boundary circulation. The boundary is traversed counterclockwise for the positive orientation.",application:"Useful in planar flow and in converting a difficult line integral into an area integral."},
+stokes:{title:"Stokes' theorem · a surface and its boundary curve",formula:"∮C F · dr = ∬S (∇ × F) · n dS",desc:"The line integral of a vector field around a closed boundary curve equals the flux of the curl through any surface bounded by that curve. It is Green's theorem extended to a surface in three dimensions.",observe:"Use the right-hand rule: curl the fingers of your right hand along the boundary direction; your thumb indicates the compatible surface normal.",application:"A central mathematical form behind Faraday's law and the Ampère–Maxwell law."},
+gauss:{title:"Divergence theorem · a volume and its closed surface",formula:"∯∂V F · n dS = ∭V (∇ · F) dV",desc:"The total outward flux through a closed surface equals the volume integral of divergence inside. Add up all the local sources and sinks in the volume and you obtain the net flow out through its boundary.",observe:"Picture a balloon or a closed box. If the interior contains net sources, the total outward flux is positive; if it contains net sinks, it is negative.",application:"The mathematical basis of Gauss's laws and many conservation statements."},
+gradient:{title:"Gradient theorem · endpoints determine the path integral",formula:"∫A→B ∇f · dr = f(B) − f(A)",desc:"The line integral of a gradient depends only on the values of the potential at the endpoints, not on the route taken between them. This is the multivariable analogue of the fundamental theorem of calculus.",observe:"Imagine climbing from the same start height to the same finish height by two different routes. For a conservative field, the total potential change is the same.",application:"Explains potential energy and voltage in conservative-field settings."}
+};
+function setTheorem(k){document.querySelectorAll('[data-theorem]').forEach(b=>b.classList.toggle('active',b.dataset.theorem===k));let d=theoremData[k];$('theoremBody').innerHTML=`<h3>${d.title}</h3><div class="formula">${d.formula}</div><p>${d.desc}</p><div class="observe"><b>Observe:</b> ${d.observe}</div><p><b>Engineering connection:</b> ${d.application}</p>`}
+document.querySelectorAll('[data-theorem]').forEach(b=>b.addEventListener('click',()=>setTheorem(b.dataset.theorem)));
+const questions=[
+{q:"For f(x,y)=x²+y², what is ∇f?",a:["(2x, 2y)","x²+y²","2x+2y","(y,x)"],c:0,e:"Differentiate with respect to each variable: ∂f/∂x=2x and ∂f/∂y=2y."},
+{q:"A positive divergence at a point indicates…",a:["Local net inflow","Local net outward flow","Maximum rotation","The field must be zero"],c:1,e:"Positive divergence is source-like: more field flows out of a tiny region than flows in."},
+{q:"In 2-D, curl is represented by…",a:["A scalar z-component","The gradient magnitude","The field's temperature","A volume integral"],c:0,e:"The 2-D curl is the z-component ∂Q/∂x − ∂P/∂y, often represented as a vector perpendicular to the plane."},
+{q:"Which theorem relates total outward flux on a closed surface to divergence inside?",a:["Green's theorem","Stokes' theorem","Divergence theorem","Gradient theorem"],c:2,e:"The divergence theorem equates closed-surface flux with the volume integral of divergence."},
+{q:"For a disk of radius R, the double integral of 1 over the disk equals…",a:["2πR","πR²","4πR²","R³"],c:1,e:"The integral accumulates unit area over the disk, giving its area πR²."},
+{q:"A conservative field has path-independent work. For a smooth potential field, its curl is…",a:["Always zero","Always one","Always positive","Undefined"],c:0,e:"A conservative field is a gradient field; the curl of a gradient is zero."}
+];
+function buildQuiz(){$('quiz').innerHTML=questions.map((q,i)=>`<div class="quiz-q"><b>${i+1}. ${q.q}</b>${q.a.map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('')}<div id="fb${i}" class="feedback"></div></div>`).join('')}
+$('checkQuiz').addEventListener('click',()=>{let score=0;questions.forEach((q,i)=>{let v=document.querySelector(`input[name=q${i}]:checked`),fb=$('fb'+i);if(v&&+v.value===q.c){score++;fb.style.color='#15803d';fb.textContent='Correct. '+q.e}else{fb.style.color='#b45309';fb.textContent='Review: '+q.e}});$('score').textContent=`Score: ${score}/${questions.length}`});
+$('saveReflection').addEventListener('click',()=>{try{localStorage.setItem('vcx-reflection',$('reflection').value);$('saved').textContent='Saved on this device.'}catch(e){$('saved').textContent='Could not save in this browser.'}});
+try{$('reflection').value=localStorage.getItem('vcx-reflection')||''}catch(e){}
+
+// Interactive 3-D vector field studio (perspective projection + mouse/touch orbit).
+(function(){
+ const canvas=$('scene3d'); if(!canvas) return;
+ const c=canvas.getContext('2d'); let yaw=-.62,pitch=.48,drag=false,lastX=0,lastY=0,spin=true,phase=0;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function field(x,y,z,type,s){
+  const r2=x*x+y*y+z*z+.35, r=Math.sqrt(r2);
+  if(type==='radial') return [s*x/Math.pow(r,1.5),s*y/Math.pow(r,1.5),s*z/Math.pow(r,1.5)];
+  if(type==='dipole'){
+   const dot=2*z, r5=Math.pow(r2,2.5);
+   return [s*3*x*dot/r5,s*3*y*dot/r5,s*(3*z*dot/r5-1/Math.pow(r2,1.5))];
+  }
+  if(type==='vortex') return [-s*y/(x*x+y*y+.45),s*x/(x*x+y*y+.45),.12*Math.sin(z)];
+  return [0.0,0.0,s];
+ }
+ function project(x,y,z){
+  let cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  let X=x*cy-y*sy,Y=x*sy+y*cy,Z=z;
+  let Y2=Y*cp-Z*sp,Z2=Y*sp+Z*cp;
+  let k=1/(1+Z2*.075),scale=105;
+  return [canvas.width/2+X*scale*k,canvas.height/2-Y2*scale*k,Z2];
+ }
+ function line(a,b,color,width=1){c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}
+ function arrow3(x,y,z,v,type){
+  let m=Math.hypot(...v);if(m<.025)return;
+  let fac=.34/Math.max(1,m*.48),end=[x+v[0]*fac,y+v[1]*fac,z+v[2]*fac];
+  let a=project(x,y,z),b=project(...end),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const col=type==='vortex'?'#8b5cf6':type==='dipole'?'#ea580c':type==='uniform'?'#0891b2':'#2563eb';
+  line(a,b,col,2.2);
+  c.fillStyle=col;c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(b[0]-8*Math.cos(ang-.45),b[1]-8*Math.sin(ang-.45));c.lineTo(b[0]-8*Math.cos(ang+.45),b[1]-8*Math.sin(ang+.45));c.closePath();c.fill();
+ }
+ function draw(){
+  const w=canvas.width,h=canvas.height,type=$('field3d').value,s=+$('strength3d').value,n=+$('density3d').value,z0=+$('slice3d').value;
+  c.clearRect(0,0,w,h);c.fillStyle='#f8fbff';c.fillRect(0,0,w,h);
+  // Ground grid and 3-D axes
+  for(let q=-2;q<=2;q+=.5){line(project(-2,q,-2),project(2,q,-2),'#dce5f0');line(project(q,-2,-2),project(q,2,-2),'#dce5f0')}
+  const O=project(0,0,0);line(O,project(2.55,0,0),'#dc2626',3);line(O,project(0,2.55,0),'#16a34a',3);line(O,project(0,0,2.55),'#2563eb',3);
+  c.font='bold 18px system-ui';c.fillStyle='#dc2626';let px=project(2.7,0,0);c.fillText('x',px[0],px[1]);c.fillStyle='#16a34a';px=project(0,2.7,0);c.fillText('y',px[0],px[1]);c.fillStyle='#2563eb';px=project(0,0,2.7);c.fillText('z',px[0],px[1]);
+  // translucent inspection plane
+  const corners=[project(-2,-2,z0),project(2,-2,z0),project(2,2,z0),project(-2,2,z0)];
+  c.fillStyle='rgba(14,165,233,.075)';c.beginPath();c.moveTo(corners[0][0],corners[0][1]);corners.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();c.fill();c.strokeStyle='rgba(8,145,178,.55)';c.stroke();
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+   let x=-1.8+i*3.6/(n-1),y=-1.8+j*3.6/(n-1),z=z0;
+   arrow3(x,y,z,field(x,y,z,type,s),type);
+  }
+  // selected probe at (0.8,0.5,z-slice)
+  const probe=[.8,.5,z0],v=field(...probe,type,s),mag=Math.hypot(...v),pp=project(...probe);
+  c.fillStyle='#111827';c.beginPath();c.arc(pp[0],pp[1],6,0,Math.PI*2);c.fill();
+  $('strength3dV').textContent=s.toFixed(1);$('density3dV').textContent=n;$('slice3dV').textContent=z0.toFixed(1);
+  const labels={radial:'F = s r̂ / r',dipole:'Dipole-like field',vortex:'F = (−sy, sx, small z term)',uniform:'F = s k̂'};
+  $('fieldFormula3d').textContent=labels[type];$('fieldPoint3d').textContent='Probe F = ('+v.map(a=>a.toFixed(2)).join(', ')+')';$('fieldMag3d').textContent='|F| = '+mag.toFixed(3);
+  c.fillStyle='#334155';c.font='14px system-ui';c.fillText('Drag to orbit · shaded plane is the selected z-slice',18,28);
+ }
+ canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lastX)*.009;pitch=clamp(pitch+(e.clientY-lastY)*.009,-1.25,1.25);lastX=e.clientX;lastY=e.clientY;draw()});
+ canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointercancel',()=>drag=false);
+ ['field3d','strength3d','density3d','slice3d'].forEach(id=>$(id).addEventListener('input',draw));
+ $('reset3d').addEventListener('click',()=>{yaw=-.62;pitch=.48;draw()});
+ $('animate3d').addEventListener('click',()=>{spin=!spin;$('animate3d').textContent=spin?'Pause rotation':'Resume rotation'});
+ function loop(){if(spin&&!drag){yaw+=.0025;phase+=.01;draw()}requestAnimationFrame(loop)}
+ draw();loop();
+})();
+
+
+// Concept-specific interactive 3D models. Lightweight perspective renderer; no external libraries.
+(function(){
+ const configs=[
+  {id:'g3d',mode:'surface',title:'Scalar surface z = ax² + by²'},
+  {id:'d3d',mode:'divergence',title:'3D source / sink field'},
+  {id:'c3d',mode:'curl',title:'3D circulation and paddle wheel'},
+  {id:'i3d',mode:'integral',title:'Path and surface accumulation'},
+  {id:'t3d',mode:'theorem',title:'Boundary and enclosed surface'}
+ ];
+ const state={}; const $=id=>document.getElementById(id);
+ configs.forEach(cfg=>{
+  const cv=$(cfg.id);if(!cv)return;
+  const ctx=cv.getContext('2d');
+  state[cfg.id]={yaw:-.55,pitch:.48,drag:false,x:0,y:0,spin:true,phase:0};
+  const st=state[cfg.id];
+  const project=(x,y,z)=>{
+   const cy=Math.cos(st.yaw),sy=Math.sin(st.yaw),cp=Math.cos(st.pitch),sp=Math.sin(st.pitch);
+   const X=x*cy-y*sy,Y=x*sy+y*cy,Z=z;
+   const yy=Y*cp-Z*sp,zz=Y*sp+Z*cp,k=1/(1+zz*.055),sc=88;
+   return [cv.width/2+X*sc*k,cv.height/2-yy*sc*k,zz];
+  };
+  const line=(a,b,col='#94a3b8',w=1)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+  const dot=(p,col='#2563eb',r=3)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(p[0],p[1],r,0,Math.PI*2);ctx.fill()};
+  const arrow=(x,y,z,v,col='#2563eb')=>{
+   const p=project(x,y,z),q=project(x+v[0]*.28,y+v[1]*.28,z+v[2]*.28);
+   line(p,q,col,2);const a=Math.atan2(q[1]-p[1],q[0]-p[0]);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0]-7*Math.cos(a-.5),q[1]-7*Math.sin(a-.5));ctx.lineTo(q[0]-7*Math.cos(a+.5),q[1]-7*Math.sin(a+.5));ctx.fill();
+  };
+  function axes(){
+   const o=project(0,0,0);line(o,project(2.8,0,0),'#dc2626',2.5);line(o,project(0,2.8,0),'#16a34a',2.5);line(o,project(0,0,2.8),'#2563eb',2.5);
+   ctx.font='bold 15px system-ui';[['x',2.95,0,0,'#dc2626'],['y',0,2.95,0,'#16a34a'],['z',0,0,2.95,'#2563eb']].forEach(a=>{ctx.fillStyle=a[4];let p=project(a[1],a[2],a[3]);ctx.fillText(a[0],p[0],p[1])});
+  }
+  function draw(){
+   const time=st.phase;
+   ctx.clearRect(0,0,cv.width,cv.height);ctx.fillStyle='#f8fbff';ctx.fillRect(0,0,cv.width,cv.height);
+   axes();
+   if(cfg.mode==='surface'){
+    const a=+$('ga')?.value||1,b=+$('gb')?.value||1,px=+$('gx')?.value||1,py=+$('gy')?.value||.8;
+    for(let x=-2;x<2;x+=.25)for(let y=-2;y<2;y+=.25){
+     const z=a*x*x+b*y*y,zx=a*(x+.25)**2+b*y*y,zy=a*x*x+b*(y+.25)**2;
+     line(project(x,y,z),project(x+.25,y,zx),'#60a5fa',1);line(project(x,y,z),project(x,y+.25,zy),'#93c5fd',1);
+    }
+    const z=a*px*px+b*py*py;dot(project(px,py,z),'#dc2626',6);
+    arrow(px,py,z, [2*a*px,2*b*py,2*a*px*px+2*b*py*py].map(v=>v*.16),'#ea580c');
+    // A moving bead travels along the steepest-ascent direction on the surface.
+    const gm=Math.hypot(2*a*px,2*b*py)||1,step=((time*.45)%1)*.85;
+    const bx=px+(2*a*px/gm)*step,by=py+(2*b*py/gm)*step,bz=a*bx*bx+b*by*by;
+    dot(project(bx,by,bz),'#f97316',7);
+    // Tangent direction: movement along a level curve leaves f unchanged.
+    const tx=-2*b*py,ty=2*a*px,tm=Math.hypot(tx,ty)||1;
+    arrow(px,py,z,[tx/tm*.65,ty/tm*.65,0],'#0d9488');
+    ctx.fillStyle='#334155';ctx.fillText('Height surface · orange arrow = gradient direction',16,24);
+   } else if(cfg.mode==='divergence'){
+    const a=+$('da')?.value||1,b=+$('db')?.value||1;
+    for(let x=-2;x<=2;x+=.8)for(let y=-2;y<=2;y+=.8)for(let z=-1.6;z<=1.61;z+=1.6)
+      arrow(x,y,z,[a*x,b*y,.35*z],a+b>=0?'#2563eb':'#ea580c');
+    for(let k=0;k<18;k++){
+      const ang=k*2.399,base=((time*.22+k/18)%1),sgn=(a+b)>=0?1:-1;
+      const rr=.18+base*1.8*sgn,zz=(k%5-2)*.42*(.4+base);
+      dot(project(rr*Math.cos(ang),rr*Math.sin(ang),zz),sgn>0?'#ef4444':'#0ea5e9',4);
+    }
+    ctx.fillStyle='#334155';ctx.fillText('3D arrows · blue = source-like tendency, orange = sink-like tendency',16,24);
+   } else if(cfg.mode==='curl'){
+    const w=+$('w')?.value||1,rad=1.15,zz=.2;
+    for(let t=0;t<Math.PI*2;t+=Math.PI/16){let t2=t+.14;line(project(rad*Math.cos(t),rad*Math.sin(t),zz),project(rad*Math.cos(t2),rad*Math.sin(t2),zz),'#8b5cf6',4)}
+    for(let x=-1.6;x<=1.61;x+=.8)for(let y=-1.6;y<=1.61;y+=.8)arrow(x,y,0,[-w*y,w*x,.12*Math.sin(x+y)],'#7c3aed');
+    const ang=time*1.6*w;
+    // Four visible paddle blades rotate with the local flow.
+    for(let b=0;b<4;b++){
+      const t=ang+b*Math.PI/2, cx=.62*Math.cos(t),cy=.62*Math.sin(t);
+      const tip=project(cx,cy,.42),root=project(.12*Math.cos(t),.12*Math.sin(t),.42);
+      line(root,tip,'#f59e0b',9);dot(tip,'#b45309',4);
+    }
+    const p=project(.72*Math.cos(ang),.72*Math.sin(ang),.45);dot(p,'#ea580c',7);
+    line(project(0,0,0),project(0,0,1.6*Math.sign(w||1)),'#ea580c',4);
+    ctx.fillStyle='#334155';ctx.fillText('Purple = circulating field · orange = rotating probe / curl axis',16,24);
+   } else if(cfg.mode==='integral'){
+    const mode=$('intMode')?.value||'circle';
+    if(mode==='work'){
+     const L=+$('lengthL')?.value||2;
+     for(let x=0;x<L;x+=.18){arrow(x,0,.12,[1,.15*Math.sin(x*2),0],'#2563eb')}
+     line(project(0,0,0),project(L,0,0),'#ea580c',4);
+     const u=(time*.28)%1;dot(project(L*u,0,.12),'#dc2626',7);
+     ctx.fillStyle='#334155';ctx.fillText('Line integral: force contribution along the 3D path',16,24);
+    }else{
+     const R=mode==='circle'?(+$('rad')?.value||2):1.45;
+     for(let r=.15;r<=R;r+=.18)for(let t=0;t<Math.PI*2;t+=Math.PI/20){
+      const x=r*Math.cos(t),y=r*Math.sin(t);arrow(x,y,0,[0,0,.38],'#0891b2');
+     }
+     for(let t=0;t<Math.PI*2;t+=Math.PI/32)line(project(R*Math.cos(t),R*Math.sin(t),0),project(R*Math.cos(t+.08),R*Math.sin(t+.08),0),'#ea580c',2);
+     for(let k=0;k<16;k++){const t=k*2.399,rr=R*Math.sqrt((k+.5)/16),pulse=(time*.35+k/16)%1;dot(project(rr*Math.cos(t),rr*Math.sin(t),.65*pulse),'#0891b2',3.5)}
+     ctx.fillStyle='#334155';ctx.fillText(mode==='circle'?'Double integral: area elements over a disk':'Flux integral: field crossing a surface',16,24);
+    }
+   } else {
+    // Curved surface patch and its oriented boundary loop.
+    for(let u=-1.4;u<1.4;u+=.18)for(let v=-1.4;v<1.4;v+=.18){
+     const z=.28*(u*u+v*v);
+     line(project(u,v,z),project(u+.18,v,.28*((u+.18)**2+v*v)),'#60a5fa',1);
+     line(project(u,v,z),project(u,v+.18,.28*(u*u+(v+.18)**2)),'#93c5fd',1);
+     if(Math.abs(u%0.55)<.04&&Math.abs(v%0.55)<.04)arrow(u,v,z,[.12*u,.12*v,.45],'#0891b2');
+    }
+    const r=1.4;for(let t=0;t<Math.PI*2;t+=.08)line(project(r*Math.cos(t),r*Math.sin(t),.28*r*r),project(r*Math.cos(t+.08),r*Math.sin(t+.08),.28*r*r),'#ea580c',3);
+    const bt=(time*.45)%(Math.PI*2);dot(project(r*Math.cos(bt),r*Math.sin(bt),.28*r*r),'#dc2626',7);
+    ctx.fillStyle='#334155';ctx.fillText('Blue = oriented surface elements · orange = boundary curve',16,24);
+   }
+   ctx.fillStyle='#64748b';ctx.font='12px system-ui';ctx.fillText('Drag to rotate this 3D model',16,cv.height-14);
+  }
+  cv.addEventListener('pointerdown',e=>{st.drag=true;st.x=e.clientX;st.y=e.clientY;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(!st.drag)return;st.yaw+=(e.clientX-st.x)*.009;st.pitch=Math.max(-1.2,Math.min(1.2,st.pitch+(e.clientY-st.y)*.009));st.x=e.clientX;st.y=e.clientY;draw()});
+  ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>st.drag=false));
+  const relevant={g3d:['gx','gy','ga','gb'],d3d:['da','db'],c3d:['w'],i3d:['intMode','rad','lengthL'],t3d:[]}[cfg.id];
+  relevant.forEach(id=>$(id)?.addEventListener('input',draw));
+  if(cfg.id==='i3d')$('intMode')?.addEventListener('change',draw);
+  if(cfg.id==='t3d')document.querySelectorAll('[data-theorem]').forEach(el=>el.addEventListener('click',draw));
+  function animate(){
+   if(!st.drag){st.phase+=.035;draw();}
+   requestAnimationFrame(animate);
+  }
+  draw();animate();
+ });
+})();
+
+function drawAll(){drawGradient();drawDivergence();drawCurl();drawIntegral()}
+setTheorem('green');buildQuiz();drawAll();
+let last=0;function animate(t){if(t-last>40){anim+=.035; if($('curl').classList.contains('active'))drawCurl();last=t}requestAnimationFrame(animate)}requestAnimationFrame(animate);
+</script>
+</body></html>
